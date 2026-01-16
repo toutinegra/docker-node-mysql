@@ -1,0 +1,46 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: BD
+    restart: always
+    ports:
+      - "3306:3306"
+    volumes:
+      - db:/var/lib/mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: rocketseat-db
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: root
+    networks:
+      - devops
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  app:
+    build: ./app
+    container_name: App
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_HOST: mysql
+      DB_USER: admin
+      DB_PASS: root
+      DB_NAME: rocketseat-db
+    networks:
+      - devops
+
+networks:
+  devops:
+    external: true
+
+volumes:
+  db:
